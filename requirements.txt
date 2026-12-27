@@ -1,0 +1,18 @@
+# DataCo Supply Chain Dashboard
+# Python 3.11 - 3.13. Versions are pinned to the ones the dashboard was tested with:
+# newer major versions of Dash / Plotly change the HTML and the map format.
+
+# --- Dashboard ---------------------------------------------------------------
+dash==4.5.2
+plotly==7.2.0
+pandas==3.0.5
+numpy==2.5.3
+# (pyarrow is not needed: the data cache is a pickle, which keeps the .exe small)
+
+# --- Building the .exe ---------------------------------------------------------
+pyinstaller==6.22.3
+
+# --- Tests and notebooks (not needed to run the dashboard) --------------------
+pytest>=8
+matplotlib>=3.9
+jupyterlab>=4

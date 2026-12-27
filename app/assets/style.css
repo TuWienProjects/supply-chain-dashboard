@@ -1,0 +1,254 @@
+/* =============================================================================
+   DataCo Supply Chain Dashboard
+   Single-screen layout: everything fits the browser window without scrolling.
+   Designed for 1920 x 1080; fits down to 1280 x 609 (full HD at 150 % scaling);
+   on anything smaller the page scrolls, so that the charts stay readable.
+   ============================================================================= */
+
+/* Bundled font (works offline). Licence: app/assets/fonts/LICENSE-Inter-OFL.txt */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("fonts/inter-latin-800-normal.woff2") format("woff2"); }
+
+:root {
+    --bg: #EEF2F6;
+    --card: #FFFFFF;
+    --border: #DDE3EA;
+    --ink: #0F172A;
+    --text: #334155;
+    --muted: #64748B;
+    --bad: #CA0020;
+    --accent: #1F4E79;
+    --font: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    --gap: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    overflow: auto;                /* a scrollbar appears only below the minimum size of #dashboard */
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+}
+
+#dashboard {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;                 /* fill the window; 100% would not work, Dash's wrapper has no height */
+    width: 100%;
+    min-width: 1240px;
+    min-height: 600px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.dash-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 46px;
+    padding: 0 16px;
+    background: var(--card);       /* no dark banner: ink belongs to the data */
+    color: var(--ink);
+}
+.dash-header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+
+/* Active chart selections. The header has a fixed height, so nothing jumps when a chip appears. */
+.selection { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.selection:has(.chip-empty) .btn { display: none; }
+.breadcrumb-chips { display: flex; gap: 6px; overflow: hidden; }
+.chip-empty { color: var(--muted); white-space: nowrap; }
+.chip-warning { color: var(--ink); font-weight: 700; white-space: nowrap; }   /* red is reserved for late / loss */
+.filter-chip {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 3px 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.btn {
+    flex: 0 0 auto;
+    padding: 4px 14px;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #F8FAFC;
+    border: 1px solid #C9D4E1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.btn:hover { background: #E8EEF5; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ── Filters ─────────────────────────────────────────────────────────────── */
+.filter-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 8px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    /* Neutral control colour: Dash's default purple has no meaning here. */
+    --Dash-Fill-Interactive-Strong: var(--text);
+    accent-color: var(--text);
+}
+.filter-group { flex: 1 1 0; min-width: 0; }
+.check-fraud { flex: 0 0 auto; margin: 0 6px; color: var(--ink); white-space: nowrap; }
+.check-fraud label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── KPI cards (neutral; only the late-delivery value is red = bad) ─────── */
+.kpi-row {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--gap);
+    padding: var(--gap) var(--gap) 0;
+}
+.kpi-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 8px;
+    padding: 9px 16px 10px;
+    min-width: 0;
+}
+.kpi-main { flex: 0 0 auto; }
+.kpi-label { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kpi-value {
+    display: block;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.6px;
+    white-space: nowrap;
+}
+.kpi-bad .kpi-value { color: var(--bad); }
+.kpi-context-row { display: flex; align-items: baseline; gap: 8px; min-height: 15px; font-size: 12px; white-space: nowrap; }
+.kpi-change { flex: 0 0 auto; font-weight: 600; color: var(--text); }
+.kpi-subtext { color: var(--muted); }
+.kpi-change:empty, .kpi-subtext:empty { display: none; }
+.kpi-trend { flex: 0 1 130px; min-width: 0; }
+.kpi-trend img { display: block; width: 100%; }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.dash-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 16px 6px;
+    font-size: 11px;
+    color: #56647A;                /* a little darker than --muted: enough contrast on the grey page */
+    white-space: nowrap;
+}
+
+/* Dropdowns (Dash 2.x react-select markup and Dash 3/4 markup) */
+.dash-dropdown { font-size: 12.5px; }
+button.dash-dropdown { min-height: 30px; height: 30px; padding-top: 0; padding-bottom: 0; }
+.dash-dropdown .Select-control { min-height: 30px; border-color: #C9D4E1; }
+.dash-dropdown .Select-placeholder, .dash-dropdown .Select-value-label { font-size: 12.5px; }
+
+/* Chart grid: 2 rows; top row = Q1 + Q2, bottom row = Q3 + Q4 + Q5 */
+.chart-grid {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: var(--gap);
+}
+.grid-row {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    gap: var(--gap);
+}
+.chart-card {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.chart-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px 2px 16px;
+}
+.chart-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: var(--ink);
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dash-graph { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; }
+
+/* Segmented toggle (RadioItems) */
+.custom-segmented {
+    flex: 0 0 auto;
+    display: inline-flex;
+    padding: 2px;
+    background: #EEF1F5;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+.custom-segmented label.dash-options-list-option {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+}
+.custom-segmented input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.custom-segmented input[type="radio"] { margin: 0; }
+.custom-segmented label.dash-options-list-option:has(input:checked) { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.custom-segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+
+/* Smaller screens (e.g. 1366 x 768 or a laptop at 125 % scaling) */
+@media (max-height: 900px), (max-width: 1600px) {
+    :root { --gap: 8px; }
+    html, body { font-size: 12px; }
+    .dash-header { height: 40px; }
+    .dash-header h1 { font-size: 17px; }
+    .kpi-card { padding: 6px 12px; }
+    .kpi-value { font-size: 24px; }
+    .kpi-label { font-size: 11.5px; }
+    .kpi-context-row { font-size: 11px; gap: 6px; }
+    .kpi-trend { flex-basis: 100px; }
+    .chart-header { padding: 6px 8px 0 12px; }
+    .chart-title { font-size: 14px; }
+    .custom-segmented label.dash-options-list-option { padding: 1px 6px; font-size: 11px; }
+}
+@media (max-height: 800px), (max-width: 1400px) {
+    :root { --gap: 6px; }
+    .dash-header { height: 34px; padding: 0 12px; }
+    .dash-header h1 { font-size: 15.5px; }
+    .filter-bar { padding: 0 12px 6px; gap: 6px; }
+    button.dash-dropdown { min-height: 26px; height: 26px; font-size: 11.5px; }
+    .btn { padding: 2px 10px; font-size: 11.5px; }
+    .kpi-card { padding: 4px 10px; }
+    .kpi-value { font-size: 20px; }
+    .kpi-trend { flex-basis: 80px; }
+    .chart-title { font-size: 13px; }
+    .dash-footer { font-size: 10.5px; padding: 0 12px 4px; }
+}
